@@ -7,6 +7,7 @@ A Crusader Kings III mod that helps you plan trade routes. When you plan a **dis
 - **Game version:** 1.21.x
 - **Mod version:** 1.0.0
 - **Author:** [Sourenics](https://github.com/Sourenics)
+- **Steam Workshop:** [Trade Route Advisor](https://steamcommunity.com/sharedfiles/filedetails/?id=3851105260)
 
 ## Features
 
