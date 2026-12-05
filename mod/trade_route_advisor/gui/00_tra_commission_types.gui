@@ -1,0 +1,198 @@
+﻿# Trade Route Advisor - commission window [TRA]
+# Vanilla 1.21.1.1 types vbox_trade_good_list_picker and button_interaction_trade_good_balance
+# (gui/interaction_templates.gui) with additions marked [TRA]: your realm's biggest unmet needs in the
+# selected market, and a green glow on goods the merchant can bring that the market lacks.
+# This file sorts before interaction_templates.gui, so these registrations win; vanilla logs
+# "already registered" for both types in gui_warnings.log (expected). Rebuild if a patch changes them.
+
+types TraCommissionTypes
+{
+	type vbox_trade_good_list_picker = vbox {
+		name = "interaction_window_trade_good_list_picker"
+		visible = "[CharacterInteractionConfirmationWindow.UsesTradeGoodTypeTarget]"
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
+		spacing = 10
+
+		# [TRA] Your realm's biggest unmet needs in the selected market (same list as the game's realm window)
+		vbox = {
+			visible = "[And( TradeMarketInteractionWindow.HasSelectedTradeMarket, Not( IsDataModelEmpty( TradeMarketInteractionWindow.GetSelectedTradeMarket.GetRealmNeeds ) ) )]"
+			datacontext = "[TradeMarketInteractionWindow.GetSelectedTradeMarket]"
+			layoutpolicy_horizontal = expanding
+			margin = { 10 0 }
+			spacing = 4
+
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				text = "TRA_COMMISSION_NEEDS_HEADER"
+				default_format = "#low"
+				align = nobaseline
+			}
+
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				spacing = 10
+
+				hbox = {
+					spacing = 10
+					datamodel = "[DataModelFirst( TradeMarket.GetRealmNeeds, '(int32)6' )]"
+
+					item = {
+						hbox = {
+							spacing = 2
+							tooltipwidget = { widget_market_need_holdings_tooltip = {} }
+
+							icon = {
+								visible = "[Not( TradeMarketRealmNeed.IsCategory )]"
+								datacontext = "[TradeMarketRealmNeed.GetTradeGoodType]"
+								size = { 26 26 }
+								texture = "[TradeGoodType.GetSmallIcon]"
+							}
+
+							icon = {
+								visible = "[TradeMarketRealmNeed.IsCategory]"
+								datacontext = "[TradeMarketRealmNeed.GetCategory]"
+								size = { 26 26 }
+								texture = "[TradeGoodCategory.GetSmallIcon]"
+							}
+
+							text_single = {
+								text = "TRA_COMMISSION_NEED_VALUE"
+								default_format = "#N"
+								align = nobaseline
+							}
+						}
+					}
+				}
+
+				expand = {}
+			}
+
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				text = "TRA_COMMISSION_GLOW_HINT"
+				default_format = "#weak"
+				align = nobaseline
+			}
+		}
+
+		#### replaces character effects ###
+		scrollbox = {
+			layoutpolicy_horizontal = expanding
+			autoresizescrollarea = yes
+			maximumsize = { -1 330 }
+
+			blockoverride "scrollbox_content"
+			{
+				vbox_list_interaction_trade_good_selection_small = {
+					layoutpolicy_horizontal = expanding
+
+					blockoverride "button_toggles" {}
+				}
+			}
+		}
+
+		hbox = {
+			visible = "[Not( CharacterInteractionConfirmationWindow.HasSelectedTradeGoodType )]"
+			margin = { 10 10 }
+
+			text_single = {
+				text = "CHARACTER_INTERACTION_NO_TARGET_SELECTED"
+				using = Font_Size_Medium
+				align = nobaseline
+			}
+		}
+		hbox = {
+			visible = "[CharacterInteractionConfirmationWindow.HasSelectedTradeGoodType]"
+			datacontext = "[CharacterInteractionConfirmationWindow.GetSelectedTradeGoodType]"
+
+			text_single = {
+				text = "[TradeGoodType.GetName]"
+				using = Font_Size_Medium
+				align = nobaseline
+			}
+		}
+	}
+
+	type button_interaction_trade_good_balance = button_standard {
+		size = { 75 30 }
+		onclick = "[CharacterInteractionConfirmationWindow.SetSelectedTradeGoodType( TradeGoodType.Self )]"
+		onclick = "[GetVariableSystem.Toggle( 'character_interaction_change_trade_good' )]"
+		down = "[ObjectsEqual( CharacterInteractionConfirmationWindow.GetSelectedTradeGoodType, TradeGoodType.Self )]"
+		enabled = "[TradeMarketInteractionWindow.CanPickTradeGoodType( TradeGoodType.Self )]"
+		alpha = "[Select_float( TradeMarketInteractionWindow.CanPickTradeGoodType( TradeGoodType.Self ), '(float)1.0', '(float)0.4' )]"
+		tooltip_visible = "[TradeMarket.HasTradeBalanceForGood( TradeGoodType.Self )]"
+
+		tooltipwidget = {
+			widget_trade_good_net_balance_breakdown_tooltip = {
+				datacontext = "[TradeMarketInteractionWindow.GetMarketGoodBalance( TradeGoodType.Self )]"
+
+				blockoverride "call_to_action" {
+					text_multi = {
+						visible = "[Not( TradeMarketInteractionWindow.CanPickTradeGoodType( TradeGoodType.Self ) )]"
+						layoutpolicy_horizontal = expanding
+						autoresize = yes
+						max_width = 350
+						margin = { 2 5 }
+						align = nobaseline
+						text = "[TradeMarketInteractionWindow.GetTradeGoodTypePickBlockers( TradeGoodType.Self )]"
+					}
+				}
+			}
+		}
+
+		# [TRA] Recommended: the merchant can bring it and the market lacks it (the good or its category)
+		icon = {
+			visible = "[And( TradeMarketInteractionWindow.CanPickTradeGoodType( TradeGoodType.Self ), Or( LessThanOrEqualTo_CFixedPoint( TradeMarket.GetBalanceForGood( TradeGoodType.Self ), '(CFixedPoint)-50' ), GreaterThanOrEqualTo_CFixedPoint( TradeMarket.GetUnfulfilledNeedForCategory( TradeGoodType.GetNeedCategory ), '(CFixedPoint)50' ) ) )]"
+			size = { 100% 100% }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.3 1 0.35 1 }
+			alpha = 0.35
+			alwaystransparent = yes
+		}
+
+		icon = {
+			visible = "[And3( TradeMarketInteractionWindow.CanPickTradeGoodType( TradeGoodType.Self ), Or( LessThanOrEqualTo_CFixedPoint( TradeMarket.GetBalanceForGood( TradeGoodType.Self ), '(CFixedPoint)-10' ), GreaterThanOrEqualTo_CFixedPoint( TradeMarket.GetUnfulfilledNeedForCategory( TradeGoodType.GetNeedCategory ), '(CFixedPoint)10' ) ), Not( Or( LessThanOrEqualTo_CFixedPoint( TradeMarket.GetBalanceForGood( TradeGoodType.Self ), '(CFixedPoint)-50' ), GreaterThanOrEqualTo_CFixedPoint( TradeMarket.GetUnfulfilledNeedForCategory( TradeGoodType.GetNeedCategory ), '(CFixedPoint)50' ) ) ) )]"
+			size = { 100% 100% }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.5 0.95 0.45 1 }
+			alpha = 0.15
+			alwaystransparent = yes
+		}
+
+		flowcontainer = {
+			parentanchor = center
+			spacing = 5
+			ignoreinvisible = yes
+
+			icon = {
+				parentanchor = vcenter
+				size = { 26 26 }
+				texture = "[TradeGoodType.GetSmallIcon]"
+			}
+
+			text_single = {
+				visible = "[And( TradeMarket.HasTradeBalanceForGood( TradeGoodType.Self ), Not( And( GreaterThan_CFixedPoint( TradeMarket.GetBalanceForGood( TradeGoodType.Self ), '(CFixedPoint)-0.1' ), LessThan_CFixedPoint( TradeMarket.GetBalanceForGood( TradeGoodType.Self ), '(CFixedPoint)0.1' ) ) ) )]"
+				parentanchor = vcenter
+				text = "[TradeMarket.GetBalanceForGood( TradeGoodType.Self )|+=1^]"
+				align = nobaseline
+				alwaystransparent = yes
+			}
+
+			# Fulfilled balance: replaces a balance that would display as zero
+			icon = {
+				visible = "[And3( TradeMarket.HasTradeBalanceForGood( TradeGoodType.Self ), GreaterThan_CFixedPoint( TradeMarket.GetBalanceForGood( TradeGoodType.Self ), '(CFixedPoint)-0.1' ), LessThan_CFixedPoint( TradeMarket.GetBalanceForGood( TradeGoodType.Self ), '(CFixedPoint)0.1' ) )]"
+				parentanchor = vcenter
+				size = { 20 20 }
+				texture = "gfx/interface/icons/symbols/icon_check.dds"
+				alwaystransparent = yes
+			}
+		}
+
+		widget = {
+			visible = "[Nor( TradeMarket.HasTradeBalanceForGood( TradeGoodType.Self ), TradeMarketInteractionWindow.CanPickTradeGoodType( TradeGoodType.Self ) )]"
+			size = { 100% 100% }
+			tooltip = "[TradeMarketInteractionWindow.GetTradeGoodTypePickBlockers( TradeGoodType.Self )]"
+		}
+	}
+}

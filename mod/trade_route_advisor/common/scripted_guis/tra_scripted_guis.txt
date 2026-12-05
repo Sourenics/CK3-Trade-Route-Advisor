@@ -1,0 +1,134 @@
+﻿# Trade Route Advisor - scripted GUIs. Root: the player. scope:market: a trade market.
+
+tra_evaluate_destinations_sgui = {
+	scope = character
+	saved_scopes = { market }
+	effect = {
+		scope:market = { save_scope_as = tra_origin }
+		tra_evaluate_destinations_effect = yes
+	}
+}
+
+tra_clear_destinations_sgui = {
+	scope = character
+	effect = {
+		tra_clear_destinations_effect = yes
+	}
+	is_shown = {
+		has_variable = tra_origin
+	}
+}
+
+tra_dest_best_sgui = {
+	scope = character
+	saved_scopes = { market }
+	is_shown = {
+		has_variable_list = tra_dest_best
+		is_target_in_variable_list = { name = tra_dest_best target = scope:market }
+	}
+}
+
+tra_dest_ok_sgui = {
+	scope = character
+	saved_scopes = { market }
+	is_shown = {
+		has_variable_list = tra_dest_ok
+		is_target_in_variable_list = { name = tra_dest_ok target = scope:market }
+	}
+}
+
+tra_dest_origin_sgui = {
+	scope = character
+	saved_scopes = { market }
+	is_shown = {
+		has_variable = tra_origin
+		var:tra_origin = scope:market
+	}
+}
+
+# Tooltip of a highlighted market card. scope:market: the destination; scope:good: a basic good.
+# out = from the evaluated start market to the destination; in = the other way.
+
+tra_flow_out_good_sgui = {
+	scope = character
+	saved_scopes = { market good }
+	is_shown = {
+		has_variable = tra_origin
+		tra_flow_good_need_trigger = { FROM = var:tra_origin TO = scope:market GOOD = scope:good T = 5 }
+	}
+}
+
+tra_flow_out_cat_sgui = {
+	scope = character
+	saved_scopes = { market good }
+	is_shown = {
+		has_variable = tra_origin
+		tra_flow_cat_need_trigger = { FROM = var:tra_origin TO = scope:market GOOD = scope:good T = 5 }
+	}
+}
+
+tra_flow_in_good_sgui = {
+	scope = character
+	saved_scopes = { market good }
+	is_shown = {
+		has_variable = tra_origin
+		tra_flow_good_need_trigger = { FROM = scope:market TO = var:tra_origin GOOD = scope:good T = 5 }
+	}
+}
+
+tra_flow_in_cat_sgui = {
+	scope = character
+	saved_scopes = { market good }
+	is_shown = {
+		has_variable = tra_origin
+		tra_flow_cat_need_trigger = { FROM = scope:market TO = var:tra_origin GOOD = scope:good T = 5 }
+	}
+}
+
+# Markets already connected to the evaluated origin by one of the player's distribution routes
+tra_dest_existing_sgui = {
+	scope = character
+	saved_scopes = { market }
+	is_shown = {
+		has_variable_list = tra_dest_existing
+		is_target_in_variable_list = { name = tra_dest_existing target = scope:market }
+	}
+}
+
+# That route delivered at least one need last month
+tra_route_useful_sgui = {
+	scope = character
+	saved_scopes = { market }
+	is_shown = {
+		has_variable = tra_origin
+		any_trade_route = {
+			tra_route_connects_trigger = { A = root.var:tra_origin B = scope:market }
+			num_fulfilled_needs > 0
+		}
+	}
+}
+
+# That route delivers scope:good in the destination market (to_dest) or in the origin market (to_origin)
+tra_route_to_dest_sgui = {
+	scope = character
+	saved_scopes = { market good }
+	is_shown = {
+		has_variable = tra_origin
+		any_trade_route = {
+			tra_route_connects_trigger = { A = root.var:tra_origin B = scope:market }
+			is_selling_trade_good_in_market = { trade_market = scope:market trade_good_type = scope:good }
+		}
+	}
+}
+
+tra_route_to_origin_sgui = {
+	scope = character
+	saved_scopes = { market good }
+	is_shown = {
+		has_variable = tra_origin
+		any_trade_route = {
+			tra_route_connects_trigger = { A = root.var:tra_origin B = scope:market }
+			is_selling_trade_good_in_market = { trade_market = root.var:tra_origin trade_good_type = scope:good }
+		}
+	}
+}

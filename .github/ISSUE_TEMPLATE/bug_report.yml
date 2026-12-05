@@ -1,0 +1,84 @@
+name: Bug report
+description: Something does not work as expected
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting! Please fill in every required field: without them we usually cannot reproduce the problem.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the problem. What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: situation
+    attributes:
+      label: Where it happened
+      description: Your government and highest title, which window you were using (distribution route planner, commission window, map), the start market and the markets involved.
+      placeholder: |
+        Me: feudal king of León
+        Window: distribution route planner, start market León
+        Markets: Castile shown green, Aragon shown amber
+    validations:
+      required: true
+
+  - type: input
+    id: game-version
+    attributes:
+      label: Game version
+      description: Shown in the main menu.
+      placeholder: "1.21.1.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: Installed from
+      options:
+        - Steam Workshop
+        - Manual (GitHub)
+    validations:
+      required: true
+
+  - type: textarea
+    id: dlcs-mods
+    attributes:
+      label: Active DLCs and full mod list (in load order)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: only-this-mod
+    attributes:
+      label: Does it also happen with only Trade Route Advisor enabled?
+      options:
+        - "Yes"
+        - "No"
+        - Not tested
+    validations:
+      required: true
+
+  - type: textarea
+    id: error-log
+    attributes:
+      label: error.log
+      description: |
+        Drag and drop your error.log file into this box. It is overwritten every time the game starts: copy it right after the problem, before relaunching.
+        Windows: Documents/Paradox Interactive/Crusader Kings III/logs/error.log
+        Linux: ~/.local/share/Paradox Interactive/Crusader Kings III/logs/error.log
+        macOS: ~/Documents/Paradox Interactive/Crusader Kings III/logs/error.log
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional, but very helpful for visual problems. Drag and drop images here.

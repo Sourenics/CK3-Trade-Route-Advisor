@@ -1,0 +1,521 @@
+﻿# Trade Route Advisor - distribution route map cards [TRA]
+# Vanilla 1.21.1.1 type trade_market_distribution_card (gui/map_icon_layer.gui) with three halos and a
+# badge with a flow tooltip [TRA], plus the tooltip type tra_widget_flow_tooltip.
+# This file sorts before map_icon_layer.gui, so this registration wins and vanilla logs
+# "Type 'trade_market_distribution_card' already registered" in gui_warnings.log (expected).
+# Rebuild if a patch changes the type.
+
+types TraMapTypes
+{
+	type trade_market_distribution_card = flowcontainer {
+		direction = vertical
+		parentanchor = hcenter
+		ignoreinvisible = yes
+		margin = { 7 0 }
+
+		visible = "[TradeMarketIcon.IsInNeedsMode]"
+
+		widget = {
+			size = { 0 0 }
+			parentanchor = hcenter
+
+			vbox = {
+				set_parent_size_to_minimum = yes
+				ignoreinvisible = yes
+				spacing = 0
+
+				widget = {
+					size = { 155 36 }
+					minimumsize = { 155 0 }
+					visible = "[TradeMarketIcon.ShouldShowBanner]"
+					using = Animation_ShowHide_Standard
+
+					# [TRA] Best destination from the evaluated start market
+					background = {
+						visible = "[GetScriptedGui( 'tra_dest_best_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End )]"
+						texture = "gfx/interface/component_masks/mask_glow.dds"
+						color = { 0.25 1 0.3 1 }
+						margin = { 40 20 }
+						alpha = 0.95
+					}
+
+					# [TRA] Useful destination, but clearly below the best ones
+					background = {
+						visible = "[GetScriptedGui( 'tra_dest_ok_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End )]"
+						texture = "gfx/interface/component_masks/mask_glow.dds"
+						color = { 0.55 0.9 0.45 1 }
+						margin = { 40 20 }
+						alpha = 0.45
+					}
+
+					# [TRA] Already connected to the start market by one of your distribution routes
+					background = {
+						visible = "[GetScriptedGui( 'tra_dest_existing_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End )]"
+						texture = "gfx/interface/component_masks/mask_glow.dds"
+						color = { 1 0.6 0.15 1 }
+						margin = { 40 20 }
+						alpha = 0.9
+					}
+
+					# [TRA] The evaluated start market
+					background = {
+						visible = "[GetScriptedGui( 'tra_dest_origin_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End )]"
+						texture = "gfx/interface/component_masks/mask_glow.dds"
+						color = { 0.3 0.65 1 1 }
+						margin = { 40 20 }
+						alpha = 0.8
+					}
+
+					trade_market_name_banner = {
+						name = "market_name_slot"
+					}
+
+					# [TRA] Badge on highlighted cards: what would flow each way (tooltip)
+					widget = {
+						visible = "[Or3( GetScriptedGui( 'tra_dest_best_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End ), GetScriptedGui( 'tra_dest_ok_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End ), GetScriptedGui( 'tra_dest_existing_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End ) )]"
+						parentanchor = right|vcenter
+						position = { -8 0 }
+						size = { 24 24 }
+						alwaystransparent = no
+						using = tooltip_se
+
+						icon = {
+							size = { 100% 100% }
+							texture = "gfx/interface/icons/flat_icons/map_modes/trade_markets.dds"
+							color = { 0.45 1 0.5 1 }
+							alwaystransparent = yes
+						}
+
+						tooltipwidget = {
+							tra_widget_flow_tooltip = {}
+						}
+					}
+				}
+
+				vbox = {
+					ignoreinvisible = yes
+					visible = "[And( Or( TradeMarketIcon.ShouldShowDetails, TradeMarketIcon.IsOnDraftRoute ), Or( TradeMarketIcon.HasAccessibleSurpluses, TradeMarketIcon.HasUnmetNeeds ) )]"
+
+					background = {
+						using = Background_Area_ExtraDark
+						margin = { 3 3 }
+					}
+
+					hbox = {
+						layoutpolicy_horizontal = expanding
+						trade_map_icon_goods_row = {
+							name = "trade_map_accessible_surpluses_tutorial_uses_this"
+							layoutpolicy_horizontal = expanding
+							visible = "[TradeMarketIcon.HasAccessibleSurpluses]"
+							tooltip = "TRADE_MAP_CARD_SURPLUS_ROW_TT"
+
+							blockoverride "row_indicator_art"
+							{
+								texture = "gfx/interface/icons/symbols/icon_arrow_up_blue.dds"
+							}
+
+							blockoverride "row_items"
+							{
+								datamodel = "[TradeMarketIcon.GetAccessibleSurpluses]"
+								item = {
+									trade_map_icon_good_chip = {
+										blockoverride "chip_tint" {
+											using = Color_Trade_Surplus_Dark
+										}
+
+										blockoverride "chip_glow_color" {
+											using = Color_Trade_Surplus
+										}
+									}
+								}
+							}
+
+							blockoverride "row_hidden_count"
+							{
+								visible = "[GreaterThan_int32( TradeMarketIcon.GetHiddenSurplusCount, '(int32)0' )]"
+								text = "TRADE_MAP_CARD_HIDDEN_SURPLUS"
+							}
+
+							blockoverride "row_hidden_highlight_visible"
+							{
+								visible = "[TradeMarketIcon.HasHighlightedHiddenSurplus]"
+							}
+
+							blockoverride "row_hidden_highlight_color"
+							{
+								using = Color_Trade_Surplus
+							}
+
+							blockoverride "row_hidden_tooltip"
+							{
+								tooltipwidget = {
+									widget_trade_map_icon_hidden_goods_tooltip = {
+										blockoverride
+										"hidden_header" {
+											text = "TRADE_MAP_CARD_HIDDEN_SURPLUS_TT"
+										}
+
+										blockoverride "hidden_items"
+										{
+											datamodel = "[TradeMarketIcon.GetHiddenSurpluses]"
+											item = {
+												trade_map_icon_hidden_good_entry = {
+													blockoverride "hidden_good_amount_format" {
+														default_format = "#trade_surplus"
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+
+						expand = {}
+					}
+
+					trade_map_icon_goods_row = {
+						name = "trade_map_unmet_needs_tutorial_uses_this"
+						layoutpolicy_horizontal = expanding
+						visible = "[TradeMarketIcon.HasUnmetNeeds]"
+						tooltip = "TRADE_MAP_CARD_NEEDS_ROW_TT"
+
+						blockoverride "row_indicator_art"
+						{
+							texture = "gfx/interface/icons/symbols/icon_arrow_up.dds"
+							mirror = vertical
+						}
+
+						blockoverride "row_items"
+						{
+							datamodel = "[TradeMarketIcon.GetUnmetNeeds]"
+							item = {
+								trade_map_icon_good_chip = {
+									blockoverride "chip_tint" {
+										using = Color_Trade_Need_Dark
+									}
+
+									blockoverride "chip_glow_color" {
+										using = Color_Trade_Need
+									}
+								}
+							}
+						}
+
+						blockoverride "row_hidden_count"
+						{
+							visible = "[GreaterThan_int32( TradeMarketIcon.GetHiddenUnmetNeedCount, '(int32)0' )]"
+							text = "TRADE_MAP_CARD_HIDDEN_NEEDS"
+						}
+
+						blockoverride "row_hidden_highlight_visible"
+						{
+							visible = "[TradeMarketIcon.HasHighlightedHiddenUnmetNeed]"
+						}
+
+						blockoverride "row_hidden_highlight_color"
+						{
+							using = Color_Trade_Need
+						}
+
+						blockoverride "row_hidden_tooltip"
+						{
+							tooltipwidget = {
+								widget_trade_map_icon_hidden_goods_tooltip = {
+									blockoverride
+									"hidden_header" {
+										text = "TRADE_MAP_CARD_HIDDEN_NEEDS_TT"
+									}
+
+									blockoverride "hidden_items"
+									{
+										datamodel = "[TradeMarketIcon.GetHiddenUnmetNeeds]"
+										item = {
+											trade_map_icon_hidden_good_entry = {
+												blockoverride "hidden_good_amount_format" {
+													default_format = "#trade_need"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+
+					expand = {}
+				}
+			}
+		}
+	}
+
+	# [TRA] Tooltip of the badge. datacontext: TradeMarket (the destination). Origin: player var:tra_origin.
+	type tra_widget_flow_tooltip = widget {
+		size = { 340 5 }
+		using = DefaultTooltipBackground
+		using = GeneralTooltipSetup
+		alwaystransparent = no
+
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			resizeparent = yes
+			margin = { 15 12 }
+			spacing = 4
+
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				text = "TRA_FLOW_TT_TITLE"
+				default_format = "#T"
+			}
+
+			# Existing route between both markets: what it moves now
+			vbox = {
+				visible = "[GetScriptedGui( 'tra_dest_existing_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End )]"
+				layoutpolicy_horizontal = expanding
+				spacing = 4
+
+				text_multi = {
+					layoutpolicy_horizontal = expanding
+					autoresize = yes
+					max_width = 310
+					text = "TRA_ROUTE_TT_EXISTING"
+				}
+
+				text_single = {
+					visible = "[GetScriptedGui( 'tra_route_useful_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End )]"
+					layoutpolicy_horizontal = expanding
+					text = "TRA_ROUTE_TT_USEFUL"
+				}
+
+				text_single = {
+					visible = "[Not( GetScriptedGui( 'tra_route_useful_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End ) ) ]"
+					layoutpolicy_horizontal = expanding
+					text = "TRA_ROUTE_TT_USELESS"
+				}
+
+				text_single = {
+					layoutpolicy_horizontal = expanding
+					text = "TRA_FLOW_TT_OUT"
+				}
+
+				hbox = { # left-aligned row
+					layoutpolicy_horizontal = expanding
+
+					flowcontainer = {
+						ignoreinvisible = yes
+						spacing = 4
+						datamodel = "[GetBasicNeedTradeGoodCategories]"
+						item = {
+							flowcontainer = {
+								ignoreinvisible = yes
+								spacing = 4
+								datamodel = "[TradeGoodCategory.GetTradeGoodTypes]"
+								item = {
+									icon = {
+										visible = "[GetScriptedGui( 'tra_route_to_dest_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).AddScope( 'good', TradeGoodType.MakeScope ).End )]"
+										size = { 26 26 }
+										texture = "[TradeGoodType.GetSmallIcon]"
+									}
+								}
+							}
+						}
+					}
+
+					expand = {}
+				}
+
+				text_single = {
+					layoutpolicy_horizontal = expanding
+					text = "TRA_FLOW_TT_IN"
+				}
+
+				hbox = { # left-aligned row
+					layoutpolicy_horizontal = expanding
+
+					flowcontainer = {
+						ignoreinvisible = yes
+						spacing = 4
+						datamodel = "[GetBasicNeedTradeGoodCategories]"
+						item = {
+							flowcontainer = {
+								ignoreinvisible = yes
+								spacing = 4
+								datamodel = "[TradeGoodCategory.GetTradeGoodTypes]"
+								item = {
+									icon = {
+										visible = "[GetScriptedGui( 'tra_route_to_origin_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).AddScope( 'good', TradeGoodType.MakeScope ).End )]"
+										size = { 26 26 }
+										texture = "[TradeGoodType.GetSmallIcon]"
+									}
+								}
+							}
+						}
+					}
+
+					expand = {}
+				}
+			}
+
+			# No route yet: what a new route would add
+			vbox = {
+				visible = "[Not( GetScriptedGui( 'tra_dest_existing_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).End ) )]"
+				layoutpolicy_horizontal = expanding
+				spacing = 4
+
+				text_single = {
+					layoutpolicy_horizontal = expanding
+					text = "TRA_FLOW_TT_OUT"
+				}
+
+				hbox = { # left-aligned row
+					layoutpolicy_horizontal = expanding
+
+					flowcontainer = {
+						ignoreinvisible = yes
+						spacing = 4
+						datamodel = "[GetBasicNeedTradeGoodCategories]"
+						item = {
+							flowcontainer = {
+								ignoreinvisible = yes
+								spacing = 4
+								datamodel = "[TradeGoodCategory.GetTradeGoodTypes]"
+								item = {
+									widget = {
+										visible = "[GetScriptedGui( 'tra_flow_out_good_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).AddScope( 'good', TradeGoodType.MakeScope ).End )]"
+										size = { 26 26 }
+										tooltip = "[TradeGoodType.GetNameNoTooltip]"
+	
+										icon = {
+											size = { 100% 100% }
+											texture = "[TradeGoodType.GetSmallIcon]"
+										}
+									}
+								}
+							}
+						}
+					}
+
+					expand = {}
+				}
+
+				hbox = { # left-aligned row
+					layoutpolicy_horizontal = expanding
+
+					flowcontainer = {
+						ignoreinvisible = yes
+						spacing = 4
+						datamodel = "[GetBasicNeedTradeGoodCategories]"
+						item = {
+							flowcontainer = {
+								ignoreinvisible = yes
+								spacing = 4
+								datamodel = "[TradeGoodCategory.GetTradeGoodTypes]"
+								item = {
+									widget = {
+										visible = "[GetScriptedGui( 'tra_flow_out_cat_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).AddScope( 'good', TradeGoodType.MakeScope ).End )]"
+										size = { 26 26 }
+										tooltip = "[TradeGoodType.GetNameNoTooltip]"
+	
+										icon = {
+											size = { 100% 100% }
+											texture = "[TradeGoodType.GetSmallIcon]"
+										}
+												icon = {
+													parentanchor = bottom|right
+													position = { 3 3 }
+													size = { 14 14 }
+													texture = "[TradeGoodType.GetNeedCategory.GetSmallIcon]"
+												}
+									}
+								}
+							}
+						}
+					}
+
+					expand = {}
+				}
+
+				text_single = {
+					layoutpolicy_horizontal = expanding
+					text = "TRA_FLOW_TT_IN"
+				}
+
+				hbox = { # left-aligned row
+					layoutpolicy_horizontal = expanding
+
+					flowcontainer = {
+						ignoreinvisible = yes
+						spacing = 4
+						datamodel = "[GetBasicNeedTradeGoodCategories]"
+						item = {
+							flowcontainer = {
+								ignoreinvisible = yes
+								spacing = 4
+								datamodel = "[TradeGoodCategory.GetTradeGoodTypes]"
+								item = {
+									widget = {
+										visible = "[GetScriptedGui( 'tra_flow_in_good_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).AddScope( 'good', TradeGoodType.MakeScope ).End )]"
+										size = { 26 26 }
+										tooltip = "[TradeGoodType.GetNameNoTooltip]"
+	
+										icon = {
+											size = { 100% 100% }
+											texture = "[TradeGoodType.GetSmallIcon]"
+										}
+									}
+								}
+							}
+						}
+					}
+
+					expand = {}
+				}
+
+				hbox = { # left-aligned row
+					layoutpolicy_horizontal = expanding
+
+					flowcontainer = {
+						ignoreinvisible = yes
+						spacing = 4
+						datamodel = "[GetBasicNeedTradeGoodCategories]"
+						item = {
+							flowcontainer = {
+								ignoreinvisible = yes
+								spacing = 4
+								datamodel = "[TradeGoodCategory.GetTradeGoodTypes]"
+								item = {
+									widget = {
+										visible = "[GetScriptedGui( 'tra_flow_in_cat_sgui' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'market', TradeMarket.MakeScope ).AddScope( 'good', TradeGoodType.MakeScope ).End )]"
+										size = { 26 26 }
+										tooltip = "[TradeGoodType.GetNameNoTooltip]"
+	
+										icon = {
+											size = { 100% 100% }
+											texture = "[TradeGoodType.GetSmallIcon]"
+										}
+												icon = {
+													parentanchor = bottom|right
+													position = { 3 3 }
+													size = { 14 14 }
+													texture = "[TradeGoodType.GetNeedCategory.GetSmallIcon]"
+												}
+									}
+								}
+							}
+						}
+					}
+
+					expand = {}
+				}
+			}
+
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				autoresize = yes
+				max_width = 310
+				text = "TRA_FLOW_TT_FOOTER"
+				default_format = "#weak"
+			}
+		}
+	}
+}

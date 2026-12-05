@@ -1,0 +1,14 @@
+Trade Route Advisor - Copyright (c) 2026 Sourenics
+https://github.com/Sourenics/CK3-Trade-Route-Advisor
+
+Licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+You may share and adapt this mod, including forks, as long as you credit Sourenics as the
+original author, link to the original project, indicate your changes, and release your
+version under the same license.
+
+Crusader Kings III and its content are (c) Paradox Interactive AB and are not covered by this
+license. This includes gui/window_trade_route_planner.gui and the interface types copied in
+gui/00_tra_map_types.gui and gui/00_tra_commission_types.gui, which are copies of Paradox
+interface files with changes by this mod.

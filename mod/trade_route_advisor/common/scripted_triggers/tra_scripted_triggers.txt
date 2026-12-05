@@ -1,0 +1,48 @@
+﻿# Trade Route Advisor - scripted triggers
+
+# Scope: trade_good_type. The goods with is_basic = yes in common/trade/trade_good_types (1.21.1.1).
+# Distribution routes carry exactly these goods. Update the list if a patch changes them.
+tra_is_basic_good_trigger = {
+	OR = {
+		this = trade_good_type:trade_good_grain
+		this = trade_good_type:trade_good_millet
+		this = trade_good_type:trade_good_rice
+		this = trade_good_type:trade_good_meat
+		this = trade_good_type:trade_good_fish
+		this = trade_good_type:trade_good_horses
+		this = trade_good_type:trade_good_cattle
+		this = trade_good_type:trade_good_silver
+		this = trade_good_type:trade_good_gold
+		this = trade_good_type:trade_good_iron
+		this = trade_good_type:trade_good_copper
+		this = trade_good_type:trade_good_beer
+		this = trade_good_type:trade_good_wine
+		this = trade_good_type:trade_good_wood
+		this = trade_good_type:trade_good_hemp
+		this = trade_good_type:trade_good_stone
+	}
+}
+
+# FROM, TO: trade markets. GOOD: trade good type. T: amount.
+# FROM has more than T surplus of GOOD and TO has more than T unfulfilled need for GOOD itself.
+tra_flow_good_need_trigger = {
+	$FROM$ = { trade_good_surplus = { target = $GOOD$ value > $T$ } }
+	$TO$ = { trade_good_unfulfilled_need = { target = $GOOD$ value > $T$ } }
+}
+
+# FROM has more than T surplus of GOOD and TO has more than T unfulfilled need for the need category
+# of GOOD (any good of the category meets it), but not more than T for GOOD itself.
+tra_flow_cat_need_trigger = {
+	$FROM$ = { trade_good_surplus = { target = $GOOD$ value > $T$ } }
+	$TO$ = {
+		trade_category_unfulfilled_need = { target = $GOOD$.trade_good_need_category value > $T$ }
+		NOT = { trade_good_unfulfilled_need = { target = $GOOD$ value > $T$ } }
+	}
+}
+
+# Scope: trade route. Is it a distribution route of the scoped owner that connects A and B (trade markets)?
+tra_route_connects_trigger = {
+	is_distribution_route = yes
+	any_trade_market_on_route = { this = $A$ }
+	any_trade_market_on_route = { this = $B$ }
+}

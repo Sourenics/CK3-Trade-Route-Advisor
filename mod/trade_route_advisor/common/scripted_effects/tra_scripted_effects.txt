@@ -1,0 +1,233 @@
+﻿# Trade Route Advisor - scripted effects
+
+# Scope: trade_good_type saved as scope:tra_good, its need category saved as scope:tra_cat. Root: the player.
+# Adds to root var:tra_score how much of the good could flow from market FROM to market TO:
+# one point for each threshold (5, 10, 25, 50, 100, 200) that both the surplus of the good in FROM
+# and the unfulfilled need in TO exceed. The need in TO is the need for the good itself or for its
+# need category (cattle also meets a Beasts of Burden need). Amounts in 1.21.1 run in the tens and
+# hundreds (e.g. 273.9 cattle surplus, 50 Beasts of Burden need). The engine only exposes them as
+# comparisons, so the score is a stepped approximation of min( surplus, need ). Flows of 5 units or
+# less score nothing, so a market only scores if the tooltip shows at least one good (same T = 5).
+tra_add_flow_points_effect = {
+	if = {
+		limit = {
+			$FROM$ = { trade_good_surplus = { target = scope:tra_good value > 5 } }
+			$TO$ = {
+				OR = {
+					trade_good_unfulfilled_need = { target = scope:tra_good value > 5 }
+					trade_category_unfulfilled_need = { target = scope:tra_cat value > 5 }
+				}
+			}
+		}
+		root = { change_variable = { name = tra_score add = 1 } }
+		if = {
+			limit = {
+				$FROM$ = { trade_good_surplus = { target = scope:tra_good value > 10 } }
+				$TO$ = {
+					OR = {
+						trade_good_unfulfilled_need = { target = scope:tra_good value > 10 }
+						trade_category_unfulfilled_need = { target = scope:tra_cat value > 10 }
+					}
+				}
+			}
+			root = { change_variable = { name = tra_score add = 1 } }
+			if = {
+				limit = {
+					$FROM$ = { trade_good_surplus = { target = scope:tra_good value > 25 } }
+					$TO$ = {
+						OR = {
+							trade_good_unfulfilled_need = { target = scope:tra_good value > 25 }
+							trade_category_unfulfilled_need = { target = scope:tra_cat value > 25 }
+						}
+					}
+				}
+				root = { change_variable = { name = tra_score add = 1 } }
+				if = {
+					limit = {
+						$FROM$ = { trade_good_surplus = { target = scope:tra_good value > 50 } }
+						$TO$ = {
+							OR = {
+								trade_good_unfulfilled_need = { target = scope:tra_good value > 50 }
+								trade_category_unfulfilled_need = { target = scope:tra_cat value > 50 }
+							}
+						}
+					}
+					root = { change_variable = { name = tra_score add = 1 } }
+					if = {
+						limit = {
+							$FROM$ = { trade_good_surplus = { target = scope:tra_good value > 100 } }
+							$TO$ = {
+								OR = {
+									trade_good_unfulfilled_need = { target = scope:tra_good value > 100 }
+									trade_category_unfulfilled_need = { target = scope:tra_cat value > 100 }
+								}
+							}
+						}
+						root = { change_variable = { name = tra_score add = 1 } }
+						if = {
+							limit = {
+								$FROM$ = { trade_good_surplus = { target = scope:tra_good value > 200 } }
+								$TO$ = {
+									OR = {
+										trade_good_unfulfilled_need = { target = scope:tra_good value > 200 }
+										trade_category_unfulfilled_need = { target = scope:tra_cat value > 200 }
+									}
+								}
+							}
+							root = { change_variable = { name = tra_score add = 1 } }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+# Root: the player. Needs scope:tra_origin and scope:tra_dest (trade markets).
+# Leaves the score of the pair, counting both directions, in root var:tra_score.
+tra_score_destination_effect = {
+	root = { set_variable = { name = tra_score value = 0 } }
+	every_trade_good_type = {
+		limit = { tra_is_basic_good_trigger = yes }
+		save_temporary_scope_as = tra_good
+		trade_good_need_category = { save_temporary_scope_as = tra_cat }
+		tra_add_flow_points_effect = { FROM = scope:tra_origin TO = scope:tra_dest }
+		tra_add_flow_points_effect = { FROM = scope:tra_dest TO = scope:tra_origin }
+	}
+}
+
+# Root: the player.
+tra_clear_destinations_effect = {
+	if = {
+		limit = { has_variable_list = tra_dest_best }
+		clear_variable_list = tra_dest_best
+	}
+	if = {
+		limit = { has_variable_list = tra_dest_ok }
+		clear_variable_list = tra_dest_ok
+	}
+	if = {
+		limit = { has_variable = tra_origin }
+		remove_variable = tra_origin
+	}
+	if = {
+		limit = { has_variable_list = tra_dest_existing }
+		clear_variable_list = tra_dest_existing
+	}
+	if = {
+		limit = { has_variable = tra_n_candidates }
+		remove_variable = tra_n_candidates
+		remove_variable = tra_n_best
+		remove_variable = tra_n_ok
+		remove_variable = tra_n_existing
+	}
+}
+
+# Root: the player. Needs scope:tra_origin (the start market of the route being planned).
+# Scores every other market a distribution route of the player could connect: markets in the
+# sub-realm whose owner is the player or one of their vassals or below. Markets scoring at least
+# 60% of the best score go to var list tra_dest_best, the rest with any score to tra_dest_ok.
+# Every point is a flow of more than 5 units, so several tiny flows no longer add up to a colour.
+tra_evaluate_destinations_effect = {
+	tra_clear_destinations_effect = yes
+	set_variable = { name = tra_origin value = scope:tra_origin }
+	set_variable = { name = tra_best value = 0 }
+	# Counters shown under the button, to tell a calculation problem from a display problem
+	set_variable = { name = tra_n_candidates value = 0 }
+	set_variable = { name = tra_n_best value = 0 }
+	set_variable = { name = tra_n_ok value = 0 }
+	set_variable = { name = tra_n_existing value = 0 }
+
+	# Markets already connected to the origin by one of the player's distribution routes.
+	# Market figures already include what those routes move, so their score would only show what a
+	# second route could add. They get their own list (amber halo) and a tooltip about the route.
+	every_trade_route = {
+		limit = {
+			is_distribution_route = yes
+			any_trade_market_on_route = { this = scope:tra_origin }
+		}
+		every_trade_market_on_route = {
+			limit = {
+				NOT = { this = scope:tra_origin }
+				NOT = { root = { is_target_in_variable_list = { name = tra_dest_existing target = prev } } }
+			}
+			save_temporary_scope_as = tra_partner
+			root = {
+				add_to_variable_list = { name = tra_dest_existing target = scope:tra_partner }
+				change_variable = { name = tra_n_existing add = 1 }
+			}
+		}
+	}
+
+	every_sub_realm_barony = {
+		limit = { exists = trade_market }
+		trade_market = {
+			if = {
+				limit = {
+					NOT = { this = scope:tra_origin }
+					NOT = { is_in_list = tra_candidates }
+					exists = trade_market_owner
+					trade_market_owner = {
+						OR = {
+							this = root
+							target_is_liege_or_above = root
+						}
+					}
+				}
+				add_to_list = tra_candidates
+				root = { change_variable = { name = tra_n_candidates add = 1 } }
+			}
+		}
+	}
+
+	# Pass 1: best score
+	every_in_list = {
+		list = tra_candidates
+		save_temporary_scope_as = tra_dest
+		tra_score_destination_effect = yes
+		root = {
+			if = {
+				limit = { var:tra_score > var:tra_best }
+				set_variable = { name = tra_best value = var:tra_score }
+			}
+		}
+	}
+
+	set_variable = {
+		name = tra_cut
+		value = {
+			value = var:tra_best
+			multiply = 0.6
+			min = 1
+		}
+	}
+
+	# Pass 2: tiers (markets already on a route with the origin keep their amber halo instead)
+	every_in_list = {
+		list = tra_candidates
+		limit = {
+			NOT = { root = { is_target_in_variable_list = { name = tra_dest_existing target = prev } } }
+		}
+		save_temporary_scope_as = tra_dest
+		tra_score_destination_effect = yes
+		root = {
+			if = {
+				limit = {
+					var:tra_score >= 1
+					var:tra_score >= var:tra_cut
+				}
+				add_to_variable_list = { name = tra_dest_best target = scope:tra_dest }
+				change_variable = { name = tra_n_best add = 1 }
+			}
+			else_if = {
+				limit = { var:tra_score >= 1 }
+				add_to_variable_list = { name = tra_dest_ok target = scope:tra_dest }
+				change_variable = { name = tra_n_ok add = 1 }
+			}
+		}
+	}
+
+	remove_variable = tra_score
+	remove_variable = tra_best
+	remove_variable = tra_cut
+}
