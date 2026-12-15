@@ -5,7 +5,7 @@
 A Crusader Kings III mod that helps you plan trade routes. When you plan a **distribution route**, it highlights on the map which markets of your realm are the best destinations for it and explains why. When you **commission a trade route** from a merchant, it shows what your realm lacks in that market and which goods would cover it. Republics and merchants also get the game's hidden **Best trades** suggestions when they plan a profit route.
 
 - **Game version:** 1.21.x
-- **Mod version:** 1.0.0
+- **Mod version:** 1.0.1
 - **Author:** [Sourenics](https://github.com/Sourenics)
 - **Steam Workshop:** [Trade Route Advisor](https://steamcommunity.com/sharedfiles/filedetails/?id=3851105260)
 
@@ -13,7 +13,7 @@ A Crusader Kings III mod that helps you plan trade routes. When you plan a **dis
 
 ### Destination advisor (distribution routes)
 
-- **Evaluate destinations.** A new button in the distribution route planner, under the route's needs summary. The start market is the first market of the route you are planning, or the market of your capital if you have not picked one yet. The line under the button shows which one is used.
+- **Evaluate destinations.** A new button at the bottom of the distribution route planner, under the game's **Results** and **Needs** tabs. The start market is the first market of the route you are planning, or the market of your capital if you have not picked one yet. The line under the button shows which one is used.
 - **What it checks.** Every market in your realm that a distribution route of yours could connect: markets owned by you or by your vassals. For each one, it looks at the basic goods that distribution routes carry (grain, millet, rice, meat, fish, horses, cattle, silver, gold, iron, copper, beer, wine, wood, hemp and stone) in both directions: surplus in one market meeting an unmet need in the other, either for the good itself or for its goods category (cattle also meets a Beasts of Burden need, for example).
 - **Colours on the map:**
   - **Green:** the best destinations (at least 60% of the best score).
@@ -24,7 +24,7 @@ A Crusader Kings III mod that helps you plan trade routes. When you plan a **dis
 - **Why a market is coloured.** A small badge on each coloured market opens a tooltip with the goods that would flow each way. On amber markets it shows what your existing route sells each way and whether it met any needs last month, so you can spot routes worth replacing.
 - **Summary line.** For example: From León: 2 best, 3 useful, 2 already on a route, of 10 markets checked.
 - **Clear.** Removes the highlights. They are also removed when you close, confirm or discard the planner.
-- **Then check the details in the game's own panel.** Click a highlighted market: the game's **Needs Met by This Route** panel gives the exact figures for each of your holdings.
+- **Then check the details in the game's own panel.** Click a highlighted market: the planner's **Results** tab shows what the route changes for your holdings, and its **Needs** tab the exact needs it meets in each market.
 
 ### Commission window
 

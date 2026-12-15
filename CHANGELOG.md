@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Updated for game version 1.21.2, which redesigned the distribution route planner. The 1.0.0 planner used interface functions that 1.21.2 removed, so its route needs panel failed to load and `error.log` filled with `TradeRoutePlanner.GetRouteNeeds` errors.
+- The planner window is now the 1.21.2 one, with the game's new **Results** and **Needs** tabs. The mod's changes are the same as before: the **Evaluate destinations** row, now under those tabs, the **Best trades** panel outside debug mode, and clearing the highlights when the planner closes.
+
 ## 1.0.0
 
 - First release.
